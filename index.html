@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JTCC-GOLEADORES ⚽</title>
+  <meta name="description" content="Tabla pública de goleadores JTCC.">
+  <style>
+    :root{--green:#23834d;--green-soft:#eaf5ee;--ink:#202522;--muted:#68716b;--line:#d9dedb;--bg:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{width:min(920px,calc(100% - 32px));margin:42px auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px}
+    .brand{font-weight:800;letter-spacing:.02em;font-size:clamp(19px,4vw,27px)}
+    .tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em}
+    h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:30px 0 8px}
+    .sub{color:var(--muted);margin:0 0 24px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0}
+    .count{font-size:13px;color:var(--muted)}
+    button,input{font:inherit}
+    button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 13px;cursor:pointer}
+    button:hover{border-color:var(--green);color:var(--green)}
+    .primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:650}
+    .primary:hover{background:#19683c;color:#fff}
+    .tablebox{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+    table{width:100%;border-collapse:collapse}
+    th{text-align:left;background:#f7f9f7;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:13px 16px}
+    td{padding:14px 16px;border-top:1px solid var(--line)}
+    th:last-child,td:last-child{text-align:right}
+    .rank{color:var(--muted);width:62px}
+    .player{font-weight:650}
+    .goals{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+    .admin-actions{display:flex;justify-content:flex-end;gap:6px;align-items:center}
+    .admin-actions button{padding:5px 10px}
+    .danger:hover{color:#b42318;border-color:#b42318}
+    .panel{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfb}
+    .panel h2{font-size:17px;margin:0 0 12px}
+    .fields{display:flex;gap:8px;flex-wrap:wrap}
+    input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
+    input:focus{outline:2px solid #b7ddc5;border-color:var(--green)}
+    #playerName{flex:1;min-width:180px}
+    #loginEmail,#loginPassword{flex:1;min-width:180px}
+    .hidden{display:none!important}
+    .notice{color:var(--muted);font-size:13px;margin:10px 0 0}
+    #status{min-height:22px;color:var(--muted);font-size:13px;margin-top:12px}
+    footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:12px}
+    @media(max-width:560px){.wrap{margin:24px auto}th,td{padding:12px 10px}.rank{width:42px}.hide-mobile{display:none}.admin-actions{gap:4px}.admin-actions button{padding:5px 8px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand">JTCC-GOLEADORES ⚽</div>
+      <div class="tag">RANKING OFICIAL</div>
+    </header>
+
+    <h1>Tabla de goleadores</h1>
+    <p class="sub">Los máximos anotadores, ordenados por cantidad de goles.</p>
+
+    <div class="toolbar">
+      <span class="count" id="playerCount">Cargando jugadores…</span>
+      <button id="showLogin" type="button">Acceso administrador</button>
+      <button id="logout" class="hidden" type="button">Cerrar sesión</button>
+    </div>
+
+    <div class="tablebox">
+      <table>
+        <thead><tr><th class="rank">#</th><th>Jugador</th><th>Goles</th><th id="actionsHeading" class="hidden">Editar</th></tr></thead>
+        <tbody id="ranking">
+          <tr><td colspan="4">Cargando ranking…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section id="adminPanel" class="panel hidden">
+      <h2>Administrar goleadores</h2>
+      <form id="addForm" class="fields">
+        <input id="playerName" maxlength="40" placeholder="Nombre del jugador" required>
+        <button class="primary" type="submit">Agregar jugador</button>
+      </form>
+      <p class="notice">Usá + y − en la tabla para actualizar los goles. Los cambios se guardan en la base de datos.</p>
+    </section>
+
+    <section id="loginPanel" class="panel hidden">
+      <h2>Ingreso de administrador</h2>
+      <form id="loginForm" class="fields">
+        <input id="loginEmail" type="email" placeholder="Correo administrador" autocomplete="username" required>
+        <input id="loginPassword" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <button class="primary" type="submit">Ingresar</button>
+      </form>
+      <p class="notice">La cuenta de administrador se crea desde el panel de Supabase, no desde esta página.</p>
+    </section>
+
+    <div id="status" role="status"></div>
+    <footer>JTCC · Tabla pública de goleadores</footer>
+  </main>
+
+  <!-- Configurá estos dos valores con los datos de tu proyecto Supabase. -->
+  <script>
+    const SUPABASE_URL = "PEGÁ_ACÁ_TU_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "PEGÁ_ACÁ_TU_ANON_PUBLIC_KEY";
+  </script>
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const $ = (id) => document.getElementById(id);
+    const status = (message) => $("status").textContent = message;
+    const configured = SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("PEGÁ_") && !SUPABASE_ANON_KEY.includes("PEGÁ_");
+    let db = null;
+    let isAdmin = false;
+
+    if (!configured) {
+      $("playerCount").textContent = "Falta configurar la base de datos";
+      $("ranking").innerHTML = '<tr><td colspan="4">Conectá Supabase siguiendo el archivo INSTRUCCIONES.md.</td></tr>';
+      $("showLogin").disabled = true;
+      status("La página está creada; falta conectarla a Supabase.");
+    } else {
+      db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      await refreshSession();
+      await loadPlayers();
+      db.auth.onAuthStateChange(async () => {
+        await refreshSession();
+        await loadPlayers();
+      });
+    }
+
+    async function refreshSession() {
+      const { data } = await db.auth.getSession();
+      isAdmin = !!data.session;
+      $("adminPanel").classList.toggle("hidden", !isAdmin);
+      $("logout").classList.toggle("hidden", !isAdmin);
+      $("showLogin").classList.toggle("hidden", isAdmin);
+      $("actionsHeading").classList.toggle("hidden", !isAdmin);
+      $("loginPanel").classList.add("hidden");
+    }
+
+    async function loadPlayers() {
+      const { data, error } = await db.from("goleadores").select("id,nombre,goles").order("goles", {ascending:false}).order("nombre", {ascending:true});
+      if (error) {
+        $("ranking").innerHTML = '<tr><td colspan="4">No se pudo cargar el ranking. Revisá la configuración de Supabase.</td></tr>';
+        $("playerCount").textContent = "Error al cargar";
+        status(error.message);
+        return;
+      }
+      $("playerCount").textContent = `${data.length} jugador${data.length === 1 ? "" : "es"}`;
+      $("ranking").replaceChildren();
+      if (!data.length) {
+        const tr = document.createElement("tr"), td = document.createElement("td");
+        td.colSpan = isAdmin ? 4 : 3; td.textContent = "Todavía no hay goleadores cargados.";
+        tr.append(td); $("ranking").append(tr); return;
+      }
+      data.forEach((player, index) => {
+        const tr = document.createElement("tr");
+        const rank = document.createElement("td"); rank.className = "rank"; rank.textContent = String(index + 1);
+        const name = document.createElement("td"); name.className = "player"; name.textContent = player.nombre;
+        const goals = document.createElement("td"); goals.className = "goals"; goals.textContent = `${player.goles}`;
+        tr.append(rank, name, goals);
+        if (isAdmin) {
+          const actions = document.createElement("td");
+          const group = document.createElement("div"); group.className = "admin-actions";
+          const minus = document.createElement("button"); minus.textContent = "−"; minus.title = "Restar un gol";
+          minus.disabled = player.goles <= 0;
+          minus.addEventListener("click", () => changeGoals(player, -1));
+          const plus = document.createElement("button"); plus.textContent = "+"; plus.title = "Sumar un gol";
+          plus.className = "primary"; plus.addEventListener("click", () => changeGoals(player, 1));
+          const remove = document.createElement("button"); remove.textContent = "Eliminar"; remove.className = "danger hide-mobile";
+          remove.addEventListener("click", () => deletePlayer(player));
+          group.append(minus, plus, remove); actions.append(group); tr.append(actions);
+        }
+        $("ranking").append(tr);
+      });
+    }
+
+    async function changeGoals(player, delta) {
+      const next = Math.max(0, player.goles + delta);
+      const { error } = await db.from("goleadores").update({goles:next}).eq("id", player.id);
+      if (error) status("No se pudo guardar: " + error.message);
+      else { status("Goles actualizados."); await loadPlayers(); }
+    }
+
+    async function deletePlayer(player) {
+      if (!confirm(`¿Eliminar a ${player.nombre} del ranking?`)) return;
+      const { error } = await db.from("goleadores").delete().eq("id", player.id);
+      if (error) status("No se pudo eliminar: " + error.message);
+      else { status("Jugador eliminado."); await loadPlayers(); }
+    }
+
+    $("showLogin").addEventListener("click", () => $("loginPanel").classList.toggle("hidden"));
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { error } = await db.auth.signInWithPassword({email:$("loginEmail").value, password:$("loginPassword").value});
+      if (error) status("No se pudo ingresar: " + error.message);
+      else { $("loginForm").reset(); status("Sesión iniciada."); }
+    });
+    $("logout").addEventListener("click", async () => {
+      const { error } = await db.auth.signOut();
+      status(error ? error.message : "Sesión cerrada.");
+    });
+    $("addForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const nombre = $("playerName").value.trim();
+      if (!nombre) return;
+      const { error } = await db.from("goleadores").insert({nombre, goles:0});
+      if (error) status("No se pudo agregar: " + error.message);
+      else { $("addForm").reset(); status("Jugador agregado."); await loadPlayers(); }
+    });
+  </script>
+</body>
+</html>
