@@ -44,15 +44,13 @@
     td{padding:13px 15px;border-top:1px solid var(--gold);vertical-align:middle}
     .keepers td{border-top-color:var(--silver)}
     th:last-child,td:last-child{text-align:right}
-    .rank{color:var(--muted);width:58px;font-weight:700}
-    .player-link{border:0;background:transparent;padding:0;color:var(--text);font-weight:700;text-align:left}
+    .rank{color:var(--gold);width:58px;font-weight:700}
+    .player-link{border:0;background:transparent;padding:0;color:var(--gold);font-weight:700;text-align:left}
     .player-link:hover{color:var(--gold);text-decoration:underline}
     .stat{font-weight:850;font-variant-numeric:tabular-nums;color:var(--gold)}
     .keepers .stat{color:var(--silver)}
     tbody tr.top-three{background:var(--sky);color:#102027}
     tbody tr.top-three .rank,tbody tr.top-three .player-link,tbody tr.top-three .stat{color:#102027}
-    tbody tr.top-ten{background:var(--gold);color:#202124}
-    tbody tr.top-ten .rank,tbody tr.top-ten .player-link,tbody tr.top-ten .stat{color:#202124}
     .keepers tbody tr.top-three{background:var(--keeper-cyan)}
     .keepers tbody tr.top-three .rank,.keepers tbody tr.top-three .player-link,.keepers tbody tr.top-three .stat{color:#102027}
     .admin-actions{display:flex;justify-content:flex-end;gap:5px;align-items:center}
@@ -140,13 +138,23 @@
       </div>
     </section>
 
-    <section id="adminPanel" class="panel hidden">
-      <h2>Administrar jugadores</h2>
-      <form id="addForm" class="fields">
-        <input id="playerName" maxlength="40" placeholder="Nombre del jugador" required>
-        <button class="primary" type="submit">Agregar jugador</button>
-      </form>
-      <p class="notice">Cada jugador aparece en ambos rankings con el mismo nombre. Usá + y − para actualizar goles y vallas invictas. Los cambios se guardan en Supabase.</p>
+    <section id="adminPanel" class="hidden">
+      <section class="panel">
+        <h2>⚽ Administración de goleadores</h2>
+        <form id="addGoalForm" class="fields">
+          <input id="goalPlayerName" maxlength="40" placeholder="Nombre del jugador" required>
+          <button class="primary" type="submit">Agregar a goleadores</button>
+        </form>
+        <p class="notice">Desde la tabla de goleadores podés sumar/restar goles y eliminar jugadores. Al agregarlo acá, también se crea su perfil compartido.</p>
+      </section>
+      <section class="panel">
+        <h2>🧤 Administración de vallas invictas</h2>
+        <form id="addKeeperForm" class="fields">
+          <input id="keeperPlayerName" maxlength="40" placeholder="Nombre del arquero" required>
+          <button class="primary" type="submit">Agregar con 1 valla</button>
+        </form>
+        <p class="notice">Al agregar un arquero acá, se registra con 1 valla invicta y aparece en el ranking. Desde la tabla podés sumar o restar vallas. Si el jugador ya existe en goleadores, se reutiliza su mismo perfil.</p>
+      </section>
     </section>
 
     <section id="loginPanel" class="panel hidden">
@@ -239,7 +247,8 @@
       }));
       $("playerCount").textContent = `${players.length} jugador${players.length === 1 ? "" : "es"} registrados`;
       $("goalsCount").textContent = `${players.length} jugador${players.length === 1 ? "" : "es"} registrados`;
-      $("keepersCount").textContent = `${players.length} arquero${players.length === 1 ? "" : "s"} registrados`;
+      const keeperCount = players.filter(p => p.vallas_invictas > 0).length;
+      $("keepersCount").textContent = `${keeperCount} arquero${keeperCount === 1 ? "" : "s"} registrados`;
       renderRankings();
       renderLastUpdated();
     }
@@ -258,7 +267,8 @@
 
     function renderRankings() {
       const goals = [...players].sort((a,b) => b.goles-a.goles || a.nombre.localeCompare(b.nombre,"es"));
-      const keepers = [...players].sort((a,b) => b.vallas_invictas-a.vallas_invictas || a.nombre.localeCompare(b.nombre,"es"));
+      const keepers = players.filter(p => p.vallas_invictas > 0)
+        .sort((a,b) => b.vallas_invictas-a.vallas_invictas || a.nombre.localeCompare(b.nombre,"es"));
       renderTable("goalsRanking", goals, "goles", $("goalsSearch").value, "Todavía no hay jugadores cargados.", false);
       renderTable("keepersRanking", keepers, "vallas_invictas", $("keepersSearch").value, "Todavía no hay arqueros cargados.", true);
     }
@@ -278,7 +288,6 @@
       filtered.forEach(({player,rank}) => {
         const tr = document.createElement("tr");
         if (rank <= 3) tr.className = "top-three";
-        else if (!isKeeper && rank <= 10) tr.className = "top-ten";
         const rankCell = document.createElement("td"); rankCell.className = "rank"; rankCell.textContent = String(rank);
         const nameCell = document.createElement("td");
         const nameButton = document.createElement("button");
@@ -353,16 +362,47 @@
       const { error } = await db.auth.signOut();
       status(error ? error.message : "Sesión cerrada.");
     });
-    $("addForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      const nombre = $("playerName").value.trim();
+    async function addOrUpdatePlayer(nombre, fromKeeperPanel) {
+      nombre = nombre.trim();
       if (!nombre) return;
-      const duplicate = players.some(p => normalize(p.nombre) === normalize(nombre));
-      if (duplicate) { status("Ese jugador ya está registrado. Usá el mismo perfil para ambas estadísticas."); return; }
-      const { error } = await db.from("goleadores").insert({nombre,goles:0,vallas_invictas:0});
+      const existing = players.find(p => normalize(p.nombre) === normalize(nombre));
+      if (existing) {
+        if (fromKeeperPanel && existing.vallas_invictas === 0) {
+          const { error } = await db.from("goleadores").update({vallas_invictas:1}).eq("id", existing.id);
+          if (error) status("No se pudo agregar al ranking de arqueros: " + error.message);
+          else { status("Arquero agregado al ranking con 1 valla. Se mantuvo su perfil."); await loadPlayers(); }
+        } else {
+          status(fromKeeperPanel
+            ? "Ese arquero ya está registrado en el ranking de vallas."
+            : "Ese jugador ya está registrado. Se usa el mismo perfil en ambos rankings.");
+        }
+        return;
+      }
+      const record = fromKeeperPanel
+        ? {nombre,goles:0,vallas_invictas:1}
+        : {nombre,goles:0,vallas_invictas:0};
+      const { error } = await db.from("goleadores").insert(record);
       if (error) status("No se pudo agregar: " + error.message);
-      else { $("addForm").reset(); status("Jugador agregado a ambos rankings."); await loadPlayers(); }
+      else {
+        status(fromKeeperPanel ? "Arquero agregado con 1 valla invicta." : "Jugador agregado a goleadores.");
+        await loadPlayers();
+      }
+    }
+
+    $("addGoalForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const nombre = $("goalPlayerName").value;
+      await addOrUpdatePlayer(nombre, false);
+      $("addGoalForm").reset();
+    });
+
+    $("addKeeperForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const nombre = $("keeperPlayerName").value;
+      await addOrUpdatePlayer(nombre, true);
+      $("addKeeperForm").reset();
     });
   </script>
 </body>
 </html>
+
