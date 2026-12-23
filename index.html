@@ -206,6 +206,8 @@
     let db = null;
     let isAdmin = false;
     let players = [];
+    let showAllGoals = false;
+    let showAllKeepers = false;
 
     if (!configured) {
       showLoadError("Falta configurar la conexión con Supabase.");
@@ -272,9 +274,6 @@
         dateStyle:"short", timeStyle:"short"
       }).format(latest);
     }
-
-    let showAllGoals = false;
-    let showAllKeepers = false;
 
     function renderRankings() {
       const goals = [...players].sort((a,b) => b.goles-a.goles || a.nombre.localeCompare(b.nombre,"es"));
