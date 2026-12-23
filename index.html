@@ -4,47 +4,87 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JTCC-GOLEADORES ⚽</title>
-  <meta name="description" content="Tabla pública de goleadores JTCC.">
+  <meta name="description" content="Rankings oficiales JTCC de goleadores y vallas invictas.">
   <style>
-    :root{--green:#23834d;--green-soft:#eaf5ee;--ink:#202522;--muted:#68716b;--line:#d9dedb;--bg:#fff}
+    :root{
+      color-scheme:dark;
+      --bg:#202124;--surface:#303134;--surface-2:#292a2d;--line:#55565a;
+      --text:#f8f9fa;--muted:#bdc1c6;--red:#c62828;--gold:#ffd700;
+      --sky:#00bfff;--keeper-blue:#1565c0;--keeper-cyan:#80deea;--silver:#b0bec5;
+    }
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-    .wrap{width:min(920px,calc(100% - 32px));margin:42px auto}
-    header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px}
-    .brand{font-weight:800;letter-spacing:.02em;font-size:clamp(19px,4vw,27px)}
-    .tag{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.12em}
-    h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:30px 0 8px}
-    .sub{color:var(--muted);margin:0 0 24px}
-    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .wrap{width:min(1000px,calc(100% - 32px));margin:34px auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--gold);padding-bottom:18px}
+    .brand{font-weight:850;letter-spacing:.02em;font-size:clamp(19px,4vw,28px)}
+    .tag{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.12em}
+    h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:28px 0 8px}
+    .sub{color:var(--muted);margin:0 0 22px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
+    .meta{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
     .count{font-size:13px;color:var(--muted)}
+    .updated{font-size:13px;color:#fff;font-weight:700}
     button,input{font:inherit}
-    button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 13px;cursor:pointer}
-    button:hover{border-color:var(--green);color:var(--green)}
-    .primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:650}
-    .primary:hover{background:#19683c;color:#fff}
-    .tablebox{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+    button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;padding:9px 13px;cursor:pointer}
+    button:hover{border-color:var(--gold)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+    .primary:hover{background:#a91f1f}
+    .section{margin-top:30px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    h2{font-size:22px;margin:0}
+    .section-note{color:var(--muted);font-size:13px;margin:4px 0 0}
+    .search{width:min(340px,100%);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+    input::placeholder{color:#aeb0b5}
+    input:focus{outline:2px solid #fff;outline-offset:1px;border-color:#fff}
+    .tablebox{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface-2)}
     table{width:100%;border-collapse:collapse}
-    th{text-align:left;background:#f7f9f7;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:13px 16px}
-    td{padding:14px 16px;border-top:1px solid var(--line)}
+    th{text-align:left;background:var(--red);color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:13px 15px}
+    .keepers th{background:var(--keeper-blue)}
+    td{padding:13px 15px;border-top:1px solid var(--gold);vertical-align:middle}
+    .keepers td{border-top-color:var(--silver)}
     th:last-child,td:last-child{text-align:right}
-    .rank{color:var(--muted);width:62px}
-    .player{font-weight:650}
-    .goals{font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
-    .admin-actions{display:flex;justify-content:flex-end;gap:6px;align-items:center}
-    .admin-actions button{padding:5px 10px}
-    .danger:hover{color:#b42318;border-color:#b42318}
-    .panel{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:13px;background:#fbfcfb}
+    .rank{color:var(--muted);width:58px;font-weight:700}
+    .player-link{border:0;background:transparent;padding:0;color:var(--text);font-weight:700;text-align:left}
+    .player-link:hover{color:var(--gold);text-decoration:underline}
+    .stat{font-weight:850;font-variant-numeric:tabular-nums;color:var(--gold)}
+    .keepers .stat{color:var(--silver)}
+    tbody tr.top-three{background:var(--sky);color:#102027}
+    tbody tr.top-three .rank,tbody tr.top-three .player-link,tbody tr.top-three .stat{color:#102027}
+    tbody tr.top-ten{background:var(--gold);color:#202124}
+    tbody tr.top-ten .rank,tbody tr.top-ten .player-link,tbody tr.top-ten .stat{color:#202124}
+    .keepers tbody tr.top-three{background:var(--keeper-cyan)}
+    .keepers tbody tr.top-three .rank,.keepers tbody tr.top-three .player-link,.keepers tbody tr.top-three .stat{color:#102027}
+    .admin-actions{display:flex;justify-content:flex-end;gap:5px;align-items:center}
+    .admin-actions button{padding:5px 10px;min-width:34px}
+    .danger:hover{color:#ff8a80;border-color:#ff8a80}
+    .panel{margin-top:22px;padding:18px;border:1px solid var(--gold);border-radius:13px;background:var(--surface)}
     .panel h2{font-size:17px;margin:0 0 12px}
     .fields{display:flex;gap:8px;flex-wrap:wrap}
-    input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0}
-    input:focus{outline:2px solid #b7ddc5;border-color:var(--green)}
-    #playerName{flex:1;min-width:180px}
-    #loginEmail,#loginPassword{flex:1;min-width:180px}
-    .hidden{display:none!important}
+    .fields input{flex:1;min-width:180px;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
     .notice{color:var(--muted);font-size:13px;margin:10px 0 0}
     #status{min-height:22px;color:var(--muted);font-size:13px;margin-top:12px}
-    footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:12px}
-    @media(max-width:560px){.wrap{margin:24px auto}th,td{padding:12px 10px}.rank{width:42px}.hide-mobile{display:none}.admin-actions{gap:4px}.admin-actions button{padding:5px 8px}}
+    footer{margin-top:28px;border-top:1px solid var(--gold);padding-top:14px;color:var(--muted);font-size:12px}
+    .hidden{display:none!important}
+    .modal-backdrop{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:18px;z-index:10}
+    .modal{width:min(420px,100%);background:var(--surface);border:1px solid var(--gold);border-radius:15px;padding:22px;box-shadow:0 18px 60px #0009}
+    .modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .modal h2{font-size:23px}
+    .profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+    .profile-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:14px}
+    .profile-stat span{display:block;color:var(--muted);font-size:12px}
+    .profile-stat strong{font-size:25px}
+    @media(max-width:620px){
+      .wrap{margin:22px auto}
+      header{align-items:flex-start;flex-direction:column}
+      th,td{padding:11px 9px}
+      .rank{width:38px}
+      .hide-mobile{display:none}
+      .admin-actions{gap:3px}
+      .admin-actions button{padding:5px 7px;min-width:29px}
+      .section-head{align-items:stretch}
+      .search{width:100%}
+    }
   </style>
 </head>
 <body>
@@ -54,31 +94,59 @@
       <div class="tag">RANKING OFICIAL</div>
     </header>
 
-    <h1>Tabla de goleadores</h1>
-    <p class="sub">Los máximos anotadores, ordenados por cantidad de goles.</p>
+    <h1>Rankings oficiales</h1>
+    <p class="sub">Goleadores y arqueros, ordenados por sus estadísticas.</p>
 
     <div class="toolbar">
-      <span class="count" id="playerCount">Cargando jugadores…</span>
-      <button id="showLogin" type="button">Acceso administrador</button>
-      <button id="logout" class="hidden" type="button">Cerrar sesión</button>
+      <div class="meta">
+        <span class="count" id="playerCount">Cargando jugadores…</span>
+        <span class="updated" id="lastUpdated">Última actualización: —</span>
+      </div>
+      <div>
+        <button id="showLogin" type="button">Acceso administrador</button>
+        <button id="logout" class="hidden" type="button">Cerrar sesión</button>
+      </div>
     </div>
 
-    <div class="tablebox">
-      <table>
-        <thead><tr><th class="rank">#</th><th>Jugador</th><th>Goles</th><th id="actionsHeading" class="hidden">Editar</th></tr></thead>
-        <tbody id="ranking">
-          <tr><td colspan="4">Cargando ranking…</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="section" aria-labelledby="goalsTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="goalsTitle">⚽ Tabla de goleadores</h2>
+          <p class="section-note" id="goalsCount">0 goleadores</p>
+        </div>
+        <input id="goalsSearch" class="search" type="search" placeholder="Buscar goleador por nombre…" autocomplete="off" aria-label="Buscar goleador">
+      </div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th class="rank">#</th><th>Jugador</th><th>Goles</th><th id="goalsActionsHeading" class="hidden">Editar</th></tr></thead>
+          <tbody id="goalsRanking"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section keepers" aria-labelledby="keepersTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="keepersTitle">🧤 Vallas invictas</h2>
+          <p class="section-note" id="keepersCount">0 arqueros</p>
+        </div>
+        <input id="keepersSearch" class="search" type="search" placeholder="Buscar arquero por nombre…" autocomplete="off" aria-label="Buscar arquero">
+      </div>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th class="rank">#</th><th>Arquero</th><th>Vallas</th><th id="keepersActionsHeading" class="hidden">Editar</th></tr></thead>
+          <tbody id="keepersRanking"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
     <section id="adminPanel" class="panel hidden">
-      <h2>Administrar goleadores</h2>
+      <h2>Administrar jugadores</h2>
       <form id="addForm" class="fields">
         <input id="playerName" maxlength="40" placeholder="Nombre del jugador" required>
         <button class="primary" type="submit">Agregar jugador</button>
       </form>
-      <p class="notice">Usá + y − en la tabla para actualizar los goles. Los cambios se guardan en la base de datos.</p>
+      <p class="notice">Cada jugador aparece en ambos rankings con el mismo nombre. Usá + y − para actualizar goles y vallas invictas. Los cambios se guardan en Supabase.</p>
     </section>
 
     <section id="loginPanel" class="panel hidden">
@@ -91,11 +159,24 @@
       <p class="notice">La cuenta de administrador se crea desde el panel de Supabase, no desde esta página.</p>
     </section>
 
-    <div id="status" role="status"></div>
-    <footer>JTCC · Tabla pública de goleadores</footer>
+    <div id="profileBackdrop" class="modal-backdrop hidden" role="presentation">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="profileName">
+        <div class="modal-top">
+          <h2 id="profileName">Jugador</h2>
+          <button id="closeProfile" type="button" aria-label="Cerrar perfil">✕</button>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat"><span>Goles</span><strong id="profileGoals">0</strong></div>
+          <div class="profile-stat"><span>Vallas invictas</span><strong id="profileCleanSheets">0</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="status" role="status" aria-live="polite"></div>
+    <footer>JTCC · Tabla pública de goleadores y vallas invictas</footer>
   </main>
 
-  <!-- Configurá estos dos valores con los datos de tu proyecto Supabase. -->
+  <!-- La clave publishable/anon es pública; nunca coloques aquí la service_role. -->
   <script>
     const SUPABASE_URL = "https://tpeothoohkvmcztuahwi.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_kJr4LTwSja43sC2N_q_FBQ_htAE2xtN";
@@ -109,12 +190,11 @@
       !SUPABASE_URL.includes("PEGÁ_") && !SUPABASE_ANON_KEY.includes("PEGÁ_");
     let db = null;
     let isAdmin = false;
+    let players = [];
 
     if (!configured) {
-      $("playerCount").textContent = "Falta configurar la base de datos";
-      $("ranking").innerHTML = '<tr><td colspan="4">Conectá Supabase siguiendo el archivo INSTRUCCIONES.md.</td></tr>';
+      showLoadError("Falta configurar la conexión con Supabase.");
       $("showLogin").disabled = true;
-      status("La página está creada; falta conectarla a Supabase.");
     } else {
       db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       await refreshSession();
@@ -125,71 +205,147 @@
       });
     }
 
+    function showLoadError(message) {
+      $("goalsRanking").innerHTML = `<tr><td colspan="4">${message}</td></tr>`;
+      $("keepersRanking").innerHTML = `<tr><td colspan="4">${message}</td></tr>`;
+      $("playerCount").textContent = "No se pudieron cargar los datos";
+      status(message);
+    }
+
     async function refreshSession() {
       const { data } = await db.auth.getSession();
       isAdmin = !!data.session;
       $("adminPanel").classList.toggle("hidden", !isAdmin);
       $("logout").classList.toggle("hidden", !isAdmin);
       $("showLogin").classList.toggle("hidden", isAdmin);
-      $("actionsHeading").classList.toggle("hidden", !isAdmin);
+      $("goalsActionsHeading").classList.toggle("hidden", !isAdmin);
+      $("keepersActionsHeading").classList.toggle("hidden", !isAdmin);
       $("loginPanel").classList.add("hidden");
     }
 
     async function loadPlayers() {
-      const { data, error } = await db.from("goleadores").select("id,nombre,goles").order("goles", {ascending:false}).order("nombre", {ascending:true});
+      const { data, error } = await db.from("goleadores")
+        .select("id,nombre,goles,vallas_invictas,updated_at")
+        .order("nombre", {ascending:true});
       if (error) {
-        $("ranking").innerHTML = '<tr><td colspan="4">No se pudo cargar el ranking. Revisá la configuración de Supabase.</td></tr>';
-        $("playerCount").textContent = "Error al cargar";
-        status(error.message);
+        showLoadError("No se pudieron cargar los datos. Aplicá primero el archivo supabase_actualizacion.sql en Supabase.");
+        status("Error de Supabase: " + error.message);
         return;
       }
-      $("playerCount").textContent = `${data.length} jugador${data.length === 1 ? "" : "es"}`;
-      $("ranking").replaceChildren();
-      if (!data.length) {
-        const tr = document.createElement("tr"), td = document.createElement("td");
-        td.colSpan = isAdmin ? 4 : 3; td.textContent = "Todavía no hay goleadores cargados.";
-        tr.append(td); $("ranking").append(tr); return;
+      players = (data || []).map(p => ({
+        ...p,
+        goles: Number(p.goles) || 0,
+        vallas_invictas: Number(p.vallas_invictas) || 0
+      }));
+      $("playerCount").textContent = `${players.length} jugador${players.length === 1 ? "" : "es"} registrados`;
+      $("goalsCount").textContent = `${players.length} jugador${players.length === 1 ? "" : "es"} registrados`;
+      $("keepersCount").textContent = `${players.length} arquero${players.length === 1 ? "" : "s"} registrados`;
+      renderRankings();
+      renderLastUpdated();
+    }
+
+    function renderLastUpdated() {
+      const dates = players.map(p => p.updated_at ? new Date(p.updated_at) : null).filter(d => d && !Number.isNaN(d.getTime()));
+      if (!dates.length) {
+        $("lastUpdated").textContent = "Última actualización: sin registros";
+        return;
       }
-      data.forEach((player, index) => {
+      const latest = new Date(Math.max(...dates.map(d => d.getTime())));
+      $("lastUpdated").textContent = "Última actualización: " + new Intl.DateTimeFormat("es-AR", {
+        dateStyle:"short", timeStyle:"short"
+      }).format(latest);
+    }
+
+    function renderRankings() {
+      const goals = [...players].sort((a,b) => b.goles-a.goles || a.nombre.localeCompare(b.nombre,"es"));
+      const keepers = [...players].sort((a,b) => b.vallas_invictas-a.vallas_invictas || a.nombre.localeCompare(b.nombre,"es"));
+      renderTable("goalsRanking", goals, "goles", $("goalsSearch").value, "Todavía no hay jugadores cargados.", false);
+      renderTable("keepersRanking", keepers, "vallas_invictas", $("keepersSearch").value, "Todavía no hay arqueros cargados.", true);
+    }
+
+    function renderTable(targetId, ranking, statKey, searchText, emptyMessage, isKeeper) {
+      const target = $(targetId);
+      const query = normalize(searchText);
+      const filtered = ranking.map((player,index) => ({player,rank:index+1}))
+        .filter(item => normalize(item.player.nombre).includes(query));
+      target.replaceChildren();
+      if (!filtered.length) {
+        const tr = document.createElement("tr"), td = document.createElement("td");
+        td.colSpan = isAdmin ? 4 : 3;
+        td.textContent = query ? "No se encontraron coincidencias." : emptyMessage;
+        tr.append(td); target.append(tr); return;
+      }
+      filtered.forEach(({player,rank}) => {
         const tr = document.createElement("tr");
-        const rank = document.createElement("td"); rank.className = "rank"; rank.textContent = String(index + 1);
-        const name = document.createElement("td"); name.className = "player"; name.textContent = player.nombre;
-        const goals = document.createElement("td"); goals.className = "goals"; goals.textContent = `${player.goles}`;
-        tr.append(rank, name, goals);
+        if (rank <= 3) tr.className = "top-three";
+        else if (!isKeeper && rank <= 10) tr.className = "top-ten";
+        const rankCell = document.createElement("td"); rankCell.className = "rank"; rankCell.textContent = String(rank);
+        const nameCell = document.createElement("td");
+        const nameButton = document.createElement("button");
+        nameButton.type = "button"; nameButton.className = "player-link"; nameButton.textContent = player.nombre;
+        nameButton.addEventListener("click", () => openProfile(player));
+        nameCell.append(nameButton);
+        const statCell = document.createElement("td"); statCell.className = "stat"; statCell.textContent = String(player[statKey]);
+        tr.append(rankCell,nameCell,statCell);
         if (isAdmin) {
-          const actions = document.createElement("td");
+          const actionsCell = document.createElement("td");
           const group = document.createElement("div"); group.className = "admin-actions";
-          const minus = document.createElement("button"); minus.textContent = "−"; minus.title = "Restar un gol";
-          minus.disabled = player.goles <= 0;
-          minus.addEventListener("click", () => changeGoals(player, -1));
-          const plus = document.createElement("button"); plus.textContent = "+"; plus.title = "Sumar un gol";
-          plus.className = "primary"; plus.addEventListener("click", () => changeGoals(player, 1));
-          const remove = document.createElement("button"); remove.textContent = "Eliminar"; remove.className = "danger hide-mobile";
-          remove.addEventListener("click", () => deletePlayer(player));
-          group.append(minus, plus, remove); actions.append(group); tr.append(actions);
+          const minus = document.createElement("button"); minus.textContent = "−"; minus.title = "Restar uno"; minus.disabled = player[statKey] <= 0;
+          minus.addEventListener("click", () => changeStat(player, statKey, -1));
+          const plus = document.createElement("button"); plus.textContent = "+"; plus.className = "primary"; plus.title = "Sumar uno";
+          plus.addEventListener("click", () => changeStat(player, statKey, 1));
+          group.append(minus,plus);
+          if (!isKeeper) {
+            const remove = document.createElement("button"); remove.textContent = "Eliminar"; remove.className = "danger hide-mobile";
+            remove.addEventListener("click", () => deletePlayer(player));
+            group.append(remove);
+          }
+          actionsCell.append(group); tr.append(actionsCell);
         }
-        $("ranking").append(tr);
+        target.append(tr);
       });
     }
 
-    async function changeGoals(player, delta) {
-      const next = Math.max(0, player.goles + delta);
-      const { error } = await db.from("goleadores").update({goles:next}).eq("id", player.id);
+    function normalize(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es");
+    }
+
+    function openProfile(player) {
+      $("profileName").textContent = player.nombre;
+      $("profileGoals").textContent = String(player.goles);
+      $("profileCleanSheets").textContent = String(player.vallas_invictas);
+      $("profileBackdrop").classList.remove("hidden");
+      $("closeProfile").focus();
+    }
+    function closeProfile() { $("profileBackdrop").classList.add("hidden"); }
+    $("closeProfile").addEventListener("click", closeProfile);
+    $("profileBackdrop").addEventListener("click", event => {
+      if (event.target === $("profileBackdrop")) closeProfile();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeProfile();
+    });
+
+    async function changeStat(player, field, delta) {
+      const next = Math.max(0, Number(player[field]) + delta);
+      const { error } = await db.from("goleadores").update({[field]:next}).eq("id",player.id);
       if (error) status("No se pudo guardar: " + error.message);
-      else { status("Goles actualizados."); await loadPlayers(); }
+      else { status(field === "goles" ? "Goles actualizados." : "Vallas invictas actualizadas."); await loadPlayers(); }
     }
 
     async function deletePlayer(player) {
-      if (!confirm(`¿Eliminar a ${player.nombre} del ranking?`)) return;
-      const { error } = await db.from("goleadores").delete().eq("id", player.id);
+      if (!confirm(`¿Eliminar a ${player.nombre} de ambos rankings?`)) return;
+      const { error } = await db.from("goleadores").delete().eq("id",player.id);
       if (error) status("No se pudo eliminar: " + error.message);
-      else { status("Jugador eliminado."); await loadPlayers(); }
+      else { status("Jugador eliminado de ambos rankings."); await loadPlayers(); }
     }
 
+    $("goalsSearch").addEventListener("input", renderRankings);
+    $("keepersSearch").addEventListener("input", renderRankings);
     $("showLogin").addEventListener("click", () => $("loginPanel").classList.toggle("hidden"));
-    $("loginForm").addEventListener("submit", async (event) => {
+    $("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
-      const { error } = await db.auth.signInWithPassword({email:$("loginEmail").value, password:$("loginPassword").value});
+      const { error } = await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});
       if (error) status("No se pudo ingresar: " + error.message);
       else { $("loginForm").reset(); status("Sesión iniciada."); }
     });
@@ -197,13 +353,15 @@
       const { error } = await db.auth.signOut();
       status(error ? error.message : "Sesión cerrada.");
     });
-    $("addForm").addEventListener("submit", async (event) => {
+    $("addForm").addEventListener("submit", async event => {
       event.preventDefault();
       const nombre = $("playerName").value.trim();
       if (!nombre) return;
-      const { error } = await db.from("goleadores").insert({nombre, goles:0});
+      const duplicate = players.some(p => normalize(p.nombre) === normalize(nombre));
+      if (duplicate) { status("Ese jugador ya está registrado. Usá el mismo perfil para ambas estadísticas."); return; }
+      const { error } = await db.from("goleadores").insert({nombre,goles:0,vallas_invictas:0});
       if (error) status("No se pudo agregar: " + error.message);
-      else { $("addForm").reset(); status("Jugador agregado."); await loadPlayers(); }
+      else { $("addForm").reset(); status("Jugador agregado a ambos rankings."); await loadPlayers(); }
     });
   </script>
 </body>
