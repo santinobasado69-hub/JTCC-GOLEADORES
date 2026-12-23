@@ -72,6 +72,9 @@
     .profile-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:14px}
     .profile-stat span{display:block;color:var(--muted);font-size:12px}
     .profile-stat strong{font-size:25px}
+    .expand-wrap{display:flex;justify-content:center;margin:14px 0 4px}
+    .expand-button{background:#34363a;color:var(--gold);border:1px solid #555;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer}
+    .expand-button:hover{background:#414348}
     @media(max-width:620px){
       .wrap{margin:22px auto}
       header{align-items:flex-start;flex-direction:column}
@@ -120,7 +123,18 @@
           <tbody id="goalsRanking"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
         </table>
       </div>
-    </section>
+      <div class="expand-wrap">
+        <button id="goalsExpand" class="expand-button hidden" type="button">Mostrar todos</button>
+      </div>
+          <section id="goalsAdminPanel" class="panel hidden">
+        <h2>⚽ Administración de goleadores</h2>
+        <form id="addGoalForm" class="fields">
+          <input id="goalPlayerName" maxlength="40" placeholder="Nombre del jugador" required>
+          <button class="primary" type="submit">Agregar a goleadores</button>
+        </form>
+        <p class="notice">Desde la tabla de goleadores podés sumar/restar goles y eliminar jugadores. Al agregarlo acá, también se crea su perfil compartido.</p>
+      </section>
+</section>
 
     <section class="section keepers" aria-labelledby="keepersTitle">
       <div class="section-head">
@@ -136,18 +150,10 @@
           <tbody id="keepersRanking"><tr><td colspan="4">Cargando ranking…</td></tr></tbody>
         </table>
       </div>
-    </section>
-
-    <section id="adminPanel" class="hidden">
-      <section class="panel">
-        <h2>⚽ Administración de goleadores</h2>
-        <form id="addGoalForm" class="fields">
-          <input id="goalPlayerName" maxlength="40" placeholder="Nombre del jugador" required>
-          <button class="primary" type="submit">Agregar a goleadores</button>
-        </form>
-        <p class="notice">Desde la tabla de goleadores podés sumar/restar goles y eliminar jugadores. Al agregarlo acá, también se crea su perfil compartido.</p>
-      </section>
-      <section class="panel">
+      <div class="expand-wrap">
+        <button id="keepersExpand" class="expand-button hidden" type="button">Mostrar todos</button>
+      </div>
+          <section id="keepersAdminPanel" class="panel hidden">
         <h2>🧤 Administración de vallas invictas</h2>
         <form id="addKeeperForm" class="fields">
           <input id="keeperPlayerName" maxlength="40" placeholder="Nombre del arquero" required>
@@ -155,7 +161,8 @@
         </form>
         <p class="notice">Al agregar un arquero acá, se registra con 1 valla invicta y aparece en el ranking. Desde la tabla podés sumar o restar vallas. Si el jugador ya existe en goleadores, se reutiliza su mismo perfil.</p>
       </section>
-    </section>
+</section>
+
 
     <section id="loginPanel" class="panel hidden">
       <h2>Ingreso de administrador</h2>
@@ -223,7 +230,8 @@
     async function refreshSession() {
       const { data } = await db.auth.getSession();
       isAdmin = !!data.session;
-      $("adminPanel").classList.toggle("hidden", !isAdmin);
+      $("goalsAdminPanel").classList.toggle("hidden", !isAdmin);
+      $("keepersAdminPanel").classList.toggle("hidden", !isAdmin);
       $("logout").classList.toggle("hidden", !isAdmin);
       $("showLogin").classList.toggle("hidden", isAdmin);
       $("goalsActionsHeading").classList.toggle("hidden", !isAdmin);
@@ -265,19 +273,27 @@
       }).format(latest);
     }
 
+    let showAllGoals = false;
+    let showAllKeepers = false;
+
     function renderRankings() {
       const goals = [...players].sort((a,b) => b.goles-a.goles || a.nombre.localeCompare(b.nombre,"es"));
       const keepers = players.filter(p => p.vallas_invictas > 0)
         .sort((a,b) => b.vallas_invictas-a.vallas_invictas || a.nombre.localeCompare(b.nombre,"es"));
-      renderTable("goalsRanking", goals, "goles", $("goalsSearch").value, "Todavía no hay jugadores cargados.", false);
-      renderTable("keepersRanking", keepers, "vallas_invictas", $("keepersSearch").value, "Todavía no hay arqueros cargados.", true);
+      renderTable("goalsRanking", goals, "goles", $("goalsSearch").value, "Todavía no hay jugadores cargados.", false, showAllGoals, "goalsExpand");
+      renderTable("keepersRanking", keepers, "vallas_invictas", $("keepersSearch").value, "Todavía no hay arqueros cargados.", true, showAllKeepers, "keepersExpand");
     }
 
-    function renderTable(targetId, ranking, statKey, searchText, emptyMessage, isKeeper) {
+    function renderTable(targetId, ranking, statKey, searchText, emptyMessage, isKeeper, showAll, expandButtonId) {
       const target = $(targetId);
       const query = normalize(searchText);
       const filtered = ranking.map((player,index) => ({player,rank:index+1}))
         .filter(item => normalize(item.player.nombre).includes(query));
+      const expandButton = $(expandButtonId);
+      const shouldShowExpand = !query && ranking.length > 10;
+      expandButton.classList.toggle("hidden", !shouldShowExpand);
+      expandButton.textContent = showAll ? "Mostrar menos" : `Mostrar todos (${ranking.length})`;
+      const visible = (!showAll && !query) ? filtered.slice(0, 10) : filtered;
       target.replaceChildren();
       if (!filtered.length) {
         const tr = document.createElement("tr"), td = document.createElement("td");
@@ -285,7 +301,7 @@
         td.textContent = query ? "No se encontraron coincidencias." : emptyMessage;
         tr.append(td); target.append(tr); return;
       }
-      filtered.forEach(({player,rank}) => {
+      visible.forEach(({player,rank}) => {
         const tr = document.createElement("tr");
         if (rank <= 3) tr.className = "top-three";
         const rankCell = document.createElement("td"); rankCell.className = "rank"; rankCell.textContent = String(rank);
@@ -349,6 +365,14 @@
       else { status("Jugador eliminado de ambos rankings."); await loadPlayers(); }
     }
 
+    $("goalsExpand").addEventListener("click", () => {
+      showAllGoals = !showAllGoals;
+      renderRankings();
+    });
+    $("keepersExpand").addEventListener("click", () => {
+      showAllKeepers = !showAllKeepers;
+      renderRankings();
+    });
     $("goalsSearch").addEventListener("input", renderRankings);
     $("keepersSearch").addEventListener("input", renderRankings);
     $("showLogin").addEventListener("click", () => $("loginPanel").classList.toggle("hidden"));
@@ -405,4 +429,3 @@
   </script>
 </body>
 </html>
-
